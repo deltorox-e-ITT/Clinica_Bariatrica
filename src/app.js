@@ -84,16 +84,16 @@ window.addEventListener("resize", ajustaTam);
 function dibujaMapa() {
   const c = cxMapa, { s, ox, oy } = mapaT;
   c.setTransform(1, 0, 0, 1, 0, 0);
-  c.fillStyle = "#17212c"; c.fillRect(0, 0, cvMapa.width, cvMapa.height);
+  c.fillStyle = "#f6f8f8"; c.fillRect(0, 0, cvMapa.width, cvMapa.height);
   c.setTransform(s, 0, 0, s, ox, oy);
 
   if (E.planoOriginal && img.complete && img.naturalWidth) {
     c.drawImage(img, 0, 0, IMG_W, IMG_H);
   } else {
     // Plano "limpio": salas de color, muros y nombres
-    c.fillStyle = "#f4f1ea"; c.fillRect(0, 0, IMG_W, IMG_H);
+    c.fillStyle = "#ffffff"; c.fillRect(0, 0, IMG_W, IMG_H);
     for (const sa of [...SALAS_OBJ].reverse()) { c.fillStyle = sa.color; c.fillRect(sa.x1, sa.y1, sa.x2 - sa.x1, sa.y2 - sa.y1); }
-    c.strokeStyle = "#333"; c.lineWidth = 6; c.lineCap = "square";
+    c.strokeStyle = "#2f3b40"; c.lineWidth = 5; c.lineCap = "square";
     c.beginPath(); for (const m of MUROS) { c.moveTo(m.x1, m.y1); c.lineTo(m.x2, m.y2); } c.stroke();
     c.fillStyle = "#1d2a36"; c.textAlign = "center"; c.textBaseline = "middle";
     const vistos = new Set();
@@ -114,7 +114,7 @@ function dibujaMapa() {
 
   // Sala seleccionada
   if (E.salaSel) {
-    const sa = E.salaSel; c.strokeStyle = "#ffcc00"; c.lineWidth = 5; c.setLineDash([12, 8]);
+    const sa = E.salaSel; c.strokeStyle = "#0f8a7a"; c.lineWidth = 5; c.setLineDash([12, 8]);
     for (const o of SALAS_OBJ) if (o.ficha && o.ficha === sa.ficha) c.strokeRect(o.x1 + 3, o.y1 + 3, o.x2 - o.x1 - 6, o.y2 - o.y1 - 6);
     c.setLineDash([]);
   }
@@ -298,7 +298,7 @@ function dibujaEquipos(c, W, H, k, cosA, sinA) {
     const fs = Math.max(10, Math.min(18, alto * 0.22));
     c.font = `600 ${fs | 0}px Segoe UI, sans-serif`;
     const tw = c.measureText(e.txt).width + 10;
-    c.fillStyle = "rgba(15,23,32,0.85)";
+    c.fillStyle = "rgba(15,138,122,0.92)";
     redondeado(c, e.sx - tw / 2, cy + alto / 2 + 3, tw, fs + 8, 5); c.fill();
     c.fillStyle = "#fff"; c.fillText(e.txt, e.sx, cy + alto / 2 + 3 + (fs + 8) / 2);
   }

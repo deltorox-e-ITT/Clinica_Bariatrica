@@ -7,8 +7,9 @@
 <meta name="claude:search" content="Recorrido interactivo de una clínica de cirugía bariátrica: a la izquierda un plano visto desde arriba con una persona y su cono de visión, a la derecha su vista en primera persona en 3D. Botones recorren las rutas de pacientes, residuos RPBI, personal limpio y evacuación; al hacer clic en una sala se ve su equipo y costo. Parecido a un recorrido virtual o a un juego de laberinto en primera persona.">
 <style>
   :root {
-    --bg: #0f1720; --panel: #17212c; --panel2: #1e2a37; --line: #2b3a4a;
-    --txt: #e8eef4; --muted: #93a4b5; --accent: #4fb3a9;
+    /* Estilo clínico claro: blanco, gris muy claro y verde quirúrgico */
+    --bg: #ffffff; --panel: #f6f8f8; --panel2: #ffffff; --line: #d9e0e0;
+    --txt: #1a2226; --muted: #5f6e73; --accent: #0f8a7a; --accentTxt: #ffffff;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; background: var(--bg); color: var(--txt);
@@ -16,60 +17,63 @@
   body { display: grid; grid-template-rows: auto 1fr auto; height: 100vh; overflow: hidden; }
 
   header { display: flex; align-items: center; gap: 16px; padding: 8px 16px;
-    border-bottom: 1px solid var(--line); background: var(--panel); }
-  header h1 { font-size: 18px; margin: 0; font-weight: 650; letter-spacing: .2px; }
+    border-bottom: 3px solid var(--accent); background: var(--bg); }
+  header h1 { font-size: 19px; margin: 0; font-weight: 700; color: var(--accent); }
   header .sub { color: var(--muted); font-size: 13px; }
   header .spacer { flex: 1; }
   .btn { background: var(--panel2); color: var(--txt); border: 1px solid var(--line);
-    border-radius: 8px; padding: 7px 12px; font-size: 13px; cursor: pointer; font-family: inherit; }
-  .btn:hover { border-color: var(--accent); }
-  .btn.on { background: var(--accent); color: #062421; border-color: var(--accent); font-weight: 600; }
+    border-radius: 6px; padding: 7px 12px; font-size: 13px; cursor: pointer; font-family: inherit; }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn.on { background: var(--accent); color: var(--accentTxt); border-color: var(--accent); font-weight: 600; }
 
   main { display: grid; grid-template-columns: 1.15fr 1fr; gap: 10px; padding: 10px; min-height: 0; }
   .vista { position: relative; background: var(--panel); border: 1px solid var(--line);
-    border-radius: 12px; overflow: hidden; min-height: 0; display: flex; flex-direction: column; }
+    border-radius: 6px; overflow: hidden; min-height: 0; display: flex; flex-direction: column; }
   .vista .tit { position: absolute; top: 8px; left: 10px; z-index: 2; font-size: 12px;
-    color: var(--muted); background: rgba(15,23,32,.75); padding: 3px 8px; border-radius: 6px; }
+    color: var(--muted); background: rgba(255,255,255,.9); border: 1px solid var(--line); padding: 3px 8px; border-radius: 4px; }
   canvas { display: block; width: 100%; height: 100%; }
   #mapaWrap, #povWrap { flex: 1; min-height: 0; position: relative; }
 
   #hudSala { position: absolute; top: 8px; right: 10px; z-index: 2; font-size: 15px; font-weight: 600;
-    background: rgba(15,23,32,.8); padding: 5px 10px; border-radius: 8px; border-left: 5px solid #888; }
+    background: rgba(255,255,255,.94); color: var(--txt); padding: 5px 10px; border-radius: 4px; border: 1px solid var(--line); border-left: 5px solid #888; }
 
   footer { display: grid; grid-template-columns: 1.15fr 1fr; gap: 10px; padding: 0 10px 10px; }
-  .caja { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .caja { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; }
   .rutas { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .ruta { display: flex; align-items: center; gap: 8px; }
   .ruta .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
   .controles { display: flex; gap: 8px; align-items: center; margin-top: 8px; color: var(--muted); font-size: 12px; flex-wrap: wrap; }
   .controles input[type=range] { width: 110px; }
-  kbd { background: var(--panel2); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; font-size: 11px; color: var(--txt); }
+  kbd { background: var(--panel2); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 3px; padding: 0 5px; font-size: 11px; color: var(--txt); }
 
   #narra { min-height: 92px; }
   #narra .t { font-weight: 650; font-size: 15px; margin-bottom: 4px; display: flex; gap: 8px; align-items: center; }
   #narra .d { color: var(--txt); font-size: 14px; line-height: 1.4; }
-  #narra .p { height: 4px; background: var(--panel2); border-radius: 2px; margin-top: 8px; overflow: hidden; }
+  #narra .p { height: 4px; background: var(--line); border-radius: 2px; margin-top: 8px; overflow: hidden; }
   #narra .p > div { height: 100%; width: 0; background: var(--accent); transition: width .2s linear; }
 
   /* Ficha lateral */
   #ficha { position: absolute; right: 10px; bottom: 10px; z-index: 3; width: min(460px, 92%); max-height: 78%;
-    overflow: auto; background: rgba(23,33,44,.97); border: 1px solid var(--line); border-radius: 12px;
-    padding: 12px 14px; display: none; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+    overflow: auto; background: #ffffff; border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 6px;
+    padding: 12px 14px; display: none; box-shadow: 0 8px 24px rgba(20,40,45,.18); }
   #ficha h3 { margin: 0 0 6px; font-size: 16px; }
-  #ficha p { margin: 0 0 8px; font-size: 13px; color: #cdd8e2; line-height: 1.45; }
+  #ficha h3 { color: var(--accent); }
+  #ficha p { margin: 0 0 8px; font-size: 13px; color: var(--txt); line-height: 1.45; }
+  #ficha th { color: var(--muted); font-weight: 600; }
   #ficha table { width: 100%; border-collapse: collapse; font-size: 12px; }
   #ficha td, #ficha th { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: left; }
   #ficha td.n, #ficha th.n { text-align: right; white-space: nowrap; }
   #ficha .x { position: absolute; top: 8px; right: 10px; cursor: pointer; color: var(--muted); font-size: 18px; background: none; border: 0; }
 
   /* Modal resumen */
-  #modal { position: fixed; inset: 0; background: rgba(5,10,15,.7); display: none; align-items: center; justify-content: center; z-index: 10; }
-  #modal .in { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px;
+  #modal { position: fixed; inset: 0; background: rgba(20,35,40,.45); display: none; align-items: center; justify-content: center; z-index: 10; }
+  #modal .in { background: #ffffff; border: 1px solid var(--line); border-top: 4px solid var(--accent); border-radius: 6px; padding: 18px 22px;
     width: min(880px, 94vw); max-height: 90vh; overflow: auto; }
   #modal h2 { margin: 0 0 12px; font-size: 20px; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .kpi { background: var(--panel2); border-radius: 10px; padding: 12px; }
-  .kpi .v { font-size: 22px; font-weight: 700; color: #7fe0d3; }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px; }
+  .kpi .v { font-size: 22px; font-weight: 700; color: var(--accent); }
   .kpi .l { font-size: 12px; color: var(--muted); }
   #modal table { width: 100%; border-collapse: collapse; font-size: 13px; }
   #modal td { padding: 5px 4px; border-bottom: 1px solid var(--line); }
